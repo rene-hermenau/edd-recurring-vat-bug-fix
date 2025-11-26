@@ -1,0 +1,30 @@
+From: WP STAGING <dev@wp-staging.com>
+Subject: [PATCH] Fix VAT calculation for PayPal Standard renewals
+
+The calculate_renewal_tax() method incorrectly uses is_null() to check
+if a tax value was provided. When PayPal Standard passes 'tax' => 0,
+is_null(0) returns false, causing the function to immediately return
+0.00 instead of calculating tax from recurring_tax_rate.
+
+This fix changes is_null() to empty(), which correctly treats 0 as
+"no tax provided" and allows the tax calculation to proceed.
+
+Affected: EDD Recurring 2.13.5+
+Gateway: PayPal Standard only (Stripe unaffected)
+---
+ src/Subscriptions/Subscription.php | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Subscriptions/Subscription.php b/src/Subscriptions/Subscription.php
+index 1234567..abcdefg 100644
+--- a/src/Subscriptions/Subscription.php
++++ b/src/Subscriptions/Subscription.php
+@@ -1883,7 +1883,7 @@ class Subscription {
+ 	 */
+ 	private function calculate_renewal_tax( $args ): float {
+
+-		if ( ! is_null( $args['tax'] ) ) {
++		if ( ! empty( $args['tax'] ) ) {
+ 			return (float) $args['tax'];
+ 		}
+
