@@ -113,7 +113,7 @@ php test/test-calculate-renewal-tax.php
 
 ## License
 
-MIT License - Feel free to use this fix and report the bug to EDD.
+MIT License
 
 ## Credits
 
